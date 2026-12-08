@@ -1,0 +1,6 @@
+{
+  "name": "NetStack OCR",
+  "description": "Interactive OSI & TCP/IP packet transmission simulator, DNS resolver visualizer, and OCR A-Level Computer Science quiz platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
