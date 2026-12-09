@@ -1,13 +1,11 @@
 export type AppView = 'overview' | 'packet-lab' | 'dns-tracer' | 'quizzes' | 'dashboard';
 
-export type TcpIpLayerId = 'application' | 'transport' | 'internet' | 'link';
+export type TcpIpLayerId = 'application' | 'transport' | 'network' | 'link';
 
-export interface OsiLayerSpec {
-  osiNumber: number;
-  osiName: string;
-  tcpIpLayer: TcpIpLayerId;
-  tcpIpName: string;
-  pdu: string;
+export interface TcpIpLayerSpec {
+  layerNumber: number;
+  id: TcpIpLayerId;
+  name: string;
   protocols: string[];
   hardware: string;
   keyFunction: string;
@@ -20,43 +18,43 @@ export interface AppProtocolPreset {
   id: AppProtocolPresetId;
   name: string;
   port: number;
-  transport: 'TCP' | 'UDP';
   defaultPayload: string;
   serverHost: string;
   serverIp: string;
-  summary: string;
 }
 
 export type TransmissionLocation = 'sender' | 'link-1' | 'router' | 'link-2' | 'receiver';
 
+export type HeaderChangeType = 'created' | 'added' | 'swapped' | 'removed';
+
 export interface PacketStep {
   index: number;
-  phase: 'Encapsulation' | 'Routing Hop' | 'Decapsulation';
+  phase: 'Encapsulation' | 'Router Hop' | 'Decapsulation';
   location: TransmissionLocation;
-  osiLayerNumber: number;
-  osiLayerName: string;
+  progressPercent: number;
+  tcpIpLayerNumber: number;
   tcpIpLayerName: string;
-  pdu: 'Data' | 'Segment' | 'Packet' | 'Frame' | 'Bits';
   title: string;
   actionSummary: string;
   examTakeaway: string;
+  change: {
+    type: HeaderChangeType;
+    layerTarget: 'app' | 'transport' | 'network' | 'link';
+    label: string;
+    detail: string;
+  };
   activeHeaders: {
     appData: boolean;
-    tcpHeader: boolean;
-    ipHeader: boolean;
-    ethHeader: boolean;
-    ethFcs: boolean;
-    physicalBits: boolean;
+    transportHeader: boolean;
+    networkHeader: boolean;
+    linkHeader: boolean;
   };
   srcMac: string;
   dstMac: string;
   srcIp: string;
   dstIp: string;
-  ttl: number;
-  srcPort: number;
   dstPort: number;
-  seqNumber: number;
-  ackNumber: number;
+  packetInfo: string;
 }
 
 export type DnsNodeId = 'client' | 'local-cache' | 'resolver' | 'root' | 'tld' | 'authoritative';
@@ -67,27 +65,22 @@ export interface DnsTraceStep {
   to: DnsNodeId;
   messageType: 'Query' | 'Referral' | 'Answer' | 'Cache Hit';
   title: string;
-  protocolPort: string;
   packetDetail: string;
   explanation: string;
-  ttlSeconds?: number;
   resolvedIp?: string;
 }
 
 export interface DnsDomainPreset {
   domain: string;
   tld: string;
-  ipV4: string;
-  ipV6: string;
-  mxRecord: string;
+  ipAddress: string;
   authoritativeNs: string;
-  ttlSeconds: number;
   description: string;
 }
 
-export type QuizModuleId = 'osi-tcpip' | 'ports-transport' | 'dns-routing' | 'ocr-exam';
+export type QuizModuleId = 'tcpip-layers' | 'protocols-ports' | 'dns-switching' | 'hardware-security';
 
-export type QuestionDifficulty = 'Foundation' | 'Exam Standard' | 'Stretch';
+export type QuestionDifficulty = 'Foundation' | 'Exam Standard';
 
 export interface QuizQuestion {
   id: string;
@@ -122,9 +115,8 @@ export interface QuizAttempt {
 export type SimulationMilestoneId =
   | 'encapsulation-complete'
   | 'router-mac-swap'
-  | 'tcp-handshake-trace'
-  | 'dns-recursive-trace'
-  | 'dns-cache-hit';
+  | 'packet-switching-trace'
+  | 'dns-lookup-trace';
 
 export interface SimulationMilestone {
   id: SimulationMilestoneId;

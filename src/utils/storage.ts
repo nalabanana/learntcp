@@ -6,7 +6,7 @@ import {
   StudentProgressState,
 } from '../types/learning';
 
-const STORAGE_KEY = 'netstack_ocr_student_progress_v1';
+const STORAGE_KEY = 'netstack_ocr_student_progress_v2';
 
 const DEFAULT_PROGRESS: StudentProgressState = {
   attempts: [],
@@ -74,12 +74,12 @@ export function markSimulationMilestone(
 
 export function toggleReviewedLayer(
   current: StudentProgressState,
-  osiNumber: number
+  layerNumber: number
 ): StudentProgressState {
-  const exists = current.reviewedLayerNumbers.includes(osiNumber);
+  const exists = current.reviewedLayerNumbers.includes(layerNumber);
   const nextLayers = exists
-    ? current.reviewedLayerNumbers.filter((n) => n !== osiNumber)
-    : [...current.reviewedLayerNumbers, osiNumber].sort((a, b) => b - a);
+    ? current.reviewedLayerNumbers.filter((n) => n !== layerNumber)
+    : [...current.reviewedLayerNumbers, layerNumber].sort((a, b) => b - a);
   const next: StudentProgressState = {
     ...current,
     reviewedLayerNumbers: nextLayers,
@@ -110,6 +110,6 @@ export function computeOverallMastery(state: StudentProgressState): number {
     return sum + (best ? best.percentage : 0);
   }, 0);
   const quizPart = (moduleBestTotal / (QUIZ_MODULES.length * 100)) * 70;
-  const simPart = (Math.min(state.completedMilestones.length, 5) / 5) * 30;
+  const simPart = (Math.min(state.completedMilestones.length, 4) / 4) * 30;
   return Math.round(quizPart + simPart);
 }

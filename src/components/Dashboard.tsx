@@ -35,7 +35,6 @@ export default function Dashboard({
         )
       : 0;
 
-  // Identify weakest or unattempted module for targeted study recommendation
   const moduleStats = QUIZ_MODULES.map((mod) => {
     const best = getModuleBestScore(progress.attempts, mod.id);
     const moduleAttempts = progress.attempts.filter((a) => a.moduleId === mod.id);
@@ -56,12 +55,12 @@ export default function Dashboard({
 
   const handleExportReport = () => {
     const lines = [
-      'NetStack OCR — Student Revision Progress Summary',
+      'NetStack OCR — 1.3.2 Networks Progress Summary',
       `Exported: ${new Date().toLocaleString()}`,
       `Overall Mastery: ${overallMastery}%`,
       `Average Quiz Score: ${totalAttempts > 0 ? `${averageScore}%` : 'No attempts yet'}`,
       `Simulation Milestones: ${progress.completedMilestones.length}/${SIMULATION_MILESTONES.length}`,
-      `OSI Layers Reviewed: ${progress.reviewedLayerNumbers.length}/7`,
+      `TCP/IP Layers Reviewed: ${progress.reviewedLayerNumbers.length}/4`,
       '',
       'Quiz Module Scores:',
       ...moduleStats.map(
@@ -100,11 +99,10 @@ export default function Dashboard({
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header + Export / Reset Actions */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-slate-500">
-            Student Revision Tracker · Saved Locally in Browser
+            OCR 1.3.2 Revision Tracker · Saved Locally in Browser
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Progress Summary Dashboard
@@ -184,11 +182,11 @@ export default function Dashboard({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <p className="text-xs font-medium text-slate-500">OSI Layers Reviewed</p>
+          <p className="text-xs font-medium text-slate-500">TCP/IP Layers Reviewed</p>
           <p className="mt-2 font-display text-3xl font-bold text-slate-900 tabular-nums">
-            {progress.reviewedLayerNumbers.length} / 7
+            {progress.reviewedLayerNumbers.length} / 4
           </p>
-          <p className="mt-1 text-xs text-slate-500">Reference checklist</p>
+          <p className="mt-1 text-xs text-slate-500">Stack checklist</p>
         </div>
       </section>
 
@@ -201,8 +199,8 @@ export default function Dashboard({
           </h2>
           <p className="text-sm text-slate-600">
             {recommendedModule.bestScore === null
-              ? 'You have not attempted this module yet. Take a 5-minute diagnostic run.'
-              : `Your current best score is ${recommendedModule.bestScore}%. Review the simulation and retake to reach 80%+ mastery.`}
+              ? 'You have not attempted this module yet. Take a quick 5-question check.'
+              : `Your current best score is ${recommendedModule.bestScore}%. Review the topic and retake to reach 80%+ mastery.`}
           </p>
         </div>
         <button
@@ -215,25 +213,21 @@ export default function Dashboard({
         </button>
       </section>
 
-      {/* Main Two-Column Grid: Quiz Mastery Breakdown + Simulation Milestones */}
+      {/* Main Two-Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Quiz Module Breakdown */}
         <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold text-slate-900">
               Quiz Module Scores
             </h2>
-            <span className="text-xs text-slate-500">Target: 80% for OCR readiness</span>
+            <span className="text-xs text-slate-500">Target: 80% for exam readiness</span>
           </div>
 
           <div className="divide-y divide-slate-200">
             {moduleStats.map(({ meta, bestScore, latestScore, attemptsCount }) => {
               const statusLabel = getModuleStatusLabel(bestScore);
               return (
-                <div
-                  key={meta.id}
-                  className="py-4 first:pt-0 last:pb-0 space-y-3"
-                >
+                <div key={meta.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">{meta.title}</h3>
@@ -282,14 +276,13 @@ export default function Dashboard({
           </div>
         </section>
 
-        {/* Practical Simulation Checkpoints */}
         <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="font-display text-lg font-semibold text-slate-900">
               Simulation Milestones
             </h2>
             <p className="text-xs text-slate-500">
-              Automatically unlocked as you complete visual traces in the labs.
+              Unlocked automatically as you step through the visual labs.
             </p>
           </div>
 
@@ -352,7 +345,7 @@ export default function Dashboard({
         {progress.attempts.length === 0 ? (
           <div className="py-8 text-center space-y-3 border border-dashed border-slate-200 rounded-lg">
             <p className="text-sm text-slate-600">
-              No quiz attempts recorded yet. Complete any module to track your revision scores here.
+              No quiz attempts recorded yet. Complete any module to track your scores here.
             </p>
             <button
               type="button"

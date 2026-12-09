@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, Globe, Layers, ListChecks } from 'lucide-react';
 import { useState } from 'react';
-import { OSI_LAYERS, SIMULATION_MILESTONES } from '../data/protocolsData';
+import { SIMULATION_MILESTONES, TCPIP_LAYERS } from '../data/protocolsData';
 import { QUIZ_MODULES } from '../data/quizData';
 import { AppView, StudentProgressState } from '../types/learning';
 import { computeOverallMastery } from '../utils/storage';
@@ -8,7 +8,7 @@ import { computeOverallMastery } from '../utils/storage';
 interface OverviewHomeProps {
   progress: StudentProgressState;
   onNavigate: (view: AppView) => void;
-  onToggleLayerReviewed: (osiNumber: number) => void;
+  onToggleLayerReviewed: (layerNumber: number) => void;
 }
 
 export default function OverviewHome({
@@ -19,30 +19,30 @@ export default function OverviewHome({
   const [selectedLayerNum, setSelectedLayerNum] = useState<number>(4);
 
   const selectedLayer =
-    OSI_LAYERS.find((layer) => layer.osiNumber === selectedLayerNum) ?? OSI_LAYERS[0];
+    TCPIP_LAYERS.find((layer) => layer.layerNumber === selectedLayerNum) ?? TCPIP_LAYERS[0];
 
   const overallMastery = computeOverallMastery(progress);
   const completedModulesCount = QUIZ_MODULES.filter((mod) =>
     progress.attempts.some((a) => a.moduleId === mod.id)
   ).length;
-  const isLayerReviewed = progress.reviewedLayerNumbers.includes(selectedLayer.osiNumber);
+  const isLayerReviewed = progress.reviewedLayerNumbers.includes(selectedLayer.layerNumber);
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
-      {/* Hero Split: Left Editorial Intro + Right Interactive OSI/TCP-IP Stack Explorer */}
+      {/* Hero Split: Left Intro + Right Interactive 4-Layer TCP/IP Stack Explorer */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
           <div className="space-y-5">
             <p className="text-xs font-medium text-slate-500">
-              OCR A-Level Computer Science · H446 Topic 1.3.2
+              OCR A-Level Computer Science · 1.3.2 Networks
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-[1.15]">
-              Master TCP/IP, DNS &amp; Protocol Layers Through Live Packet Traces
+              Learn the TCP/IP Stack, Packet Switching &amp; DNS
             </h1>
             <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-              Step through data encapsulation from Application to Physical bits, inspect how
-              routers rewrite MAC frames while preserving IP addresses, trace recursive DNS
-              queries, and test your knowledge against OCR mark-scheme questions.
+              Focused strictly on what you need for OCR 1.3.2: step through the 4-layer TCP/IP
+              stack, compare packet switching with circuit switching, trace how DNS resolves domain
+              names into IP addresses, and test yourself with exam-style questions.
             </p>
           </div>
 
@@ -65,36 +65,36 @@ export default function OverviewHome({
           </div>
         </div>
 
-        {/* Right Interactive Focal Card: OSI 7-Layer vs TCP/IP 4-Layer Reference */}
+        {/* Right Interactive Focal Card: 4-Layer TCP/IP Stack */}
         <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-semibold text-slate-900">
-                Interactive OSI &amp; TCP/IP Stack Map
+                The 4-Layer TCP/IP Stack
               </h2>
               <p className="text-sm text-slate-500">
-                Select any layer to inspect protocols, PDUs, and exam notes.
+                Click any layer to review its role, protocols, and exam tips.
               </p>
             </div>
             <span className="text-xs font-mono tabular-nums text-slate-500 whitespace-nowrap shrink-0">
-              {progress.reviewedLayerNumbers.length}/7 reviewed
+              {progress.reviewedLayerNumbers.length}/4 reviewed
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-            {/* Clickable 7-Layer Stack */}
-            <div className="sm:col-span-6 space-y-1.5" role="listbox" aria-label="OSI Layers">
-              {OSI_LAYERS.map((layer) => {
-                const selected = layer.osiNumber === selectedLayer.osiNumber;
-                const reviewed = progress.reviewedLayerNumbers.includes(layer.osiNumber);
+            {/* Clickable 4-Layer Stack */}
+            <div className="sm:col-span-5 space-y-2" role="listbox" aria-label="TCP/IP Layers">
+              {TCPIP_LAYERS.map((layer) => {
+                const selected = layer.layerNumber === selectedLayer.layerNumber;
+                const reviewed = progress.reviewedLayerNumbers.includes(layer.layerNumber);
                 return (
                   <button
-                    key={layer.osiNumber}
+                    key={layer.layerNumber}
                     type="button"
                     role="option"
                     aria-selected={selected}
-                    onClick={() => setSelectedLayerNum(layer.osiNumber)}
-                    className={`w-full text-left px-3 py-2 rounded-lg border transition-colors flex items-center justify-between gap-2 min-h-[40px] ${
+                    onClick={() => setSelectedLayerNum(layer.layerNumber)}
+                    className={`w-full text-left px-3.5 py-3 rounded-lg border transition-colors flex items-center justify-between gap-2 min-h-[48px] ${
                       selected
                         ? 'bg-sky-50 border-sky-600 text-slate-900'
                         : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -106,41 +106,32 @@ export default function OverviewHome({
                           selected ? 'text-sky-700' : 'text-slate-500'
                         }`}
                       >
-                        L{layer.osiNumber}
+                        L{layer.layerNumber}
                       </span>
-                      <span className="text-sm font-medium truncate">{layer.osiName}</span>
+                      <span className="text-sm font-semibold truncate">{layer.name}</span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs text-slate-500">{layer.tcpIpName}</span>
-                      {reviewed && (
-                        <CheckCircle2
-                          aria-label="Reviewed"
-                          className="w-3.5 h-3.5 text-emerald-600 shrink-0"
-                        />
-                      )}
-                    </div>
+                    {reviewed && (
+                      <CheckCircle2
+                        aria-label="Reviewed"
+                        className="w-4 h-4 text-emerald-600 shrink-0"
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
 
             {/* Selected Layer Detail Readout */}
-            <div className="sm:col-span-6 bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-4">
+            <div className="sm:col-span-7 bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <div className="flex items-baseline justify-between gap-2">
+                <div>
                   <h3 className="font-display text-base font-semibold text-slate-900">
-                    Layer {selectedLayer.osiNumber}: {selectedLayer.osiName}
+                    Layer {selectedLayer.layerNumber}: {selectedLayer.name}
                   </h3>
-                  <span className="font-mono text-xs text-sky-700 font-medium">
-                    PDU: {selectedLayer.pdu}
-                  </span>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Hardware: <strong className="text-slate-800">{selectedLayer.hardware}</strong>
+                  </p>
                 </div>
-
-                <p className="text-xs text-slate-500">
-                  TCP/IP Layer: <strong className="text-slate-800">{selectedLayer.tcpIpName}</strong>
-                  <span className="mx-1.5" aria-hidden="true">·</span>
-                  Hardware: <strong className="text-slate-800">{selectedLayer.hardware}</strong>
-                </p>
 
                 <p className="text-sm text-slate-700 leading-relaxed">
                   {selectedLayer.keyFunction}
@@ -154,7 +145,7 @@ export default function OverviewHome({
                 </div>
 
                 <div className="pt-2 border-t border-slate-200">
-                  <p className="text-xs font-medium text-slate-500 mb-1">OCR Exam Tip</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">OCR Exam Note</p>
                   <p className="text-xs text-slate-700 leading-relaxed">
                     {selectedLayer.examNote}
                   </p>
@@ -163,7 +154,7 @@ export default function OverviewHome({
 
               <button
                 type="button"
-                onClick={() => onToggleLayerReviewed(selectedLayer.osiNumber)}
+                onClick={() => onToggleLayerReviewed(selectedLayer.layerNumber)}
                 className={`w-full py-2 px-3 rounded-lg text-xs font-medium border transition-colors min-h-[40px] ${
                   isLayerReviewed
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
@@ -184,7 +175,7 @@ export default function OverviewHome({
           <p className="mt-2 font-display text-2xl font-bold text-slate-900 tabular-nums">
             {overallMastery}%
           </p>
-          <p className="mt-1 text-xs text-slate-500">Combined quizzes &amp; labs</p>
+          <p className="mt-1 text-xs text-slate-500">Quizzes &amp; simulations</p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -206,9 +197,9 @@ export default function OverviewHome({
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Layers Reviewed</p>
           <p className="mt-2 font-display text-2xl font-bold text-slate-900 tabular-nums">
-            {progress.reviewedLayerNumbers.length} / 7
+            {progress.reviewedLayerNumbers.length} / 4
           </p>
-          <p className="mt-1 text-xs text-slate-500">OSI reference layers</p>
+          <p className="mt-1 text-xs text-slate-500">TCP/IP stack layers</p>
         </div>
       </section>
 
@@ -220,7 +211,7 @@ export default function OverviewHome({
               Interactive Revision Modules
             </h2>
             <p className="text-sm text-slate-600">
-              Follow the simulations first, then test your recall under exam-style questions.
+              Built directly around OCR 1.3.2 Networks revision notes.
             </p>
           </div>
           <button
@@ -242,8 +233,8 @@ export default function OverviewHome({
                 01. Packet Transmission Lab
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Watch HTTP, HTTPS, SMTP, or FTP payloads get encapsulated across OSI and TCP/IP
-                layers, cross a router hop, and decapsulate at the destination.
+                See how encapsulation adds headers down the 4 TCP/IP layers, how routers swap MAC
+                addresses, and how packet switching reassembles data.
               </p>
             </div>
             <button
@@ -265,7 +256,7 @@ export default function OverviewHome({
                 02. DNS Resolution Tracer
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Compare recursive vs iterative queries and cache hits vs misses across the Local
+                Trace how a browser translates a domain name into an IP address using the Local
                 Cache, ISP Resolver, Root, TLD, and Authoritative servers.
               </p>
             </div>
@@ -285,11 +276,11 @@ export default function OverviewHome({
                 <ListChecks className="w-5 h-5" />
               </div>
               <h3 className="font-display text-lg font-semibold text-slate-900">
-                03. OCR Exam Quiz Modules
+                03. OCR 1.3.2 Quizzes
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Practice 28 targeted questions across 4 modules covering protocol stacks, ports,
-                three-way handshakes, DNS records, and Paper 1 scenarios.
+                Practice 20 focused questions on the TCP/IP stack, protocols, DNS, packet
+                switching, routers, gateways, firewalls, and proxies.
               </p>
             </div>
             <button

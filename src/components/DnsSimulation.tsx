@@ -23,38 +23,29 @@ interface DnsNodeMeta {
   id: DnsNodeId;
   label: string;
   role: string;
-  address: string;
 }
 
 const DNS_NODES: DnsNodeMeta[] = [
-  { id: 'client', label: 'Student Browser', role: 'Initiates FQDN lookup', address: '192.168.1.24' },
-  { id: 'local-cache', label: 'Local OS Cache', role: 'Checks TTL cache first', address: '127.0.0.1' },
-  { id: 'resolver', label: 'ISP Recursive Resolver', role: 'Walks hierarchy on behalf of client', address: '8.8.8.8' },
-  { id: 'root', label: 'Root Name Server (.)', role: 'Directs to TLD server', address: '198.41.0.4' },
-  { id: 'tld', label: 'TLD Name Server', role: 'Manages .uk / .org zones', address: '156.154.100.3' },
-  { id: 'authoritative', label: 'Authoritative Server', role: 'Holds official A / MX records', address: 'Zone Master' },
+  { id: 'client', label: 'Web Browser', role: 'User enters domain name' },
+  { id: 'local-cache', label: 'Local DNS Cache', role: 'Checks saved IP addresses first' },
+  { id: 'resolver', label: 'ISP DNS Resolver', role: 'Queries the DNS hierarchy' },
+  { id: 'root', label: 'Root Server', role: 'Directs to the TLD server' },
+  { id: 'tld', label: 'TLD Server', role: 'Handles .uk or .com domains' },
+  { id: 'authoritative', label: 'Authoritative Server', role: 'Holds the exact domain IP' },
 ];
-
-type RecordTab = 'A' | 'AAAA' | 'MX' | 'NS';
 
 export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProps) {
   const [selectedDomain, setSelectedDomain] = useState<string>(DNS_DOMAIN_PRESETS[0].domain);
-  const [lookupMode, setLookupMode] = useState<'iterative' | 'recursive'>('iterative');
   const [cacheHit, setCacheHit] = useState<boolean>(false);
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [activeRecordTab, setActiveRecordTab] = useState<RecordTab>('A');
 
   const preset = useMemo(
     () => DNS_DOMAIN_PRESETS.find((d) => d.domain === selectedDomain) ?? DNS_DOMAIN_PRESETS[0],
     [selectedDomain]
   );
 
-  const traceSteps = useMemo(
-    () => buildDnsTrace(preset, lookupMode, cacheHit),
-    [preset, lookupMode, cacheHit]
-  );
-
+  const traceSteps = useMemo(() => buildDnsTrace(preset, cacheHit), [preset, cacheHit]);
   const currentStep = traceSteps[stepIndex] ?? traceSteps[0];
 
   useEffect(() => {
@@ -75,13 +66,9 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
 
   useEffect(() => {
     if (stepIndex === traceSteps.length - 1) {
-      if (cacheHit) {
-        onCompleteMilestone('dns-cache-hit');
-      } else {
-        onCompleteMilestone('dns-recursive-trace');
-      }
+      onCompleteMilestone('dns-lookup-trace');
     }
-  }, [stepIndex, traceSteps.length, cacheHit, onCompleteMilestone]);
+  }, [stepIndex, traceSteps.length, onCompleteMilestone]);
 
   const resetTrace = () => {
     setIsPlaying(false);
@@ -122,24 +109,23 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-slate-500">
-            Interactive Simulation · Domain Name System Hierarchy &amp; Caching
+            Interactive Simulation · OCR 1.3.2 Domain Name System
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             DNS Resolution Tracer
           </h1>
         </div>
         <p className="text-xs text-slate-500">
-          Resolves human-readable FQDNs to IPv4/IPv6 addresses over UDP/TCP port 53
+          The “phonebook of the Internet” mapping domain names to IP addresses
         </p>
       </div>
 
       {/* Controls Bar */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-          {/* Domain Selector */}
-          <div className="md:col-span-5 space-y-1.5">
+          <div className="md:col-span-7 space-y-1.5">
             <label htmlFor="dns-domain" className="block text-xs font-medium text-slate-600">
-              Target Domain Name (FQDN)
+              Website Domain Name
             </label>
             <select
               id="dns-domain"
@@ -158,45 +144,9 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
             </select>
           </div>
 
-          {/* Query Type Switcher */}
-          <div className="md:col-span-4 space-y-1.5">
-            <span className="block text-xs font-medium text-slate-600">Resolution Mode</span>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setLookupMode('iterative');
-                  resetTrace();
-                }}
-                className={`px-3 py-2 rounded-lg text-xs font-medium border min-h-[42px] transition-colors ${
-                  lookupMode === 'iterative'
-                    ? 'bg-sky-50 border-sky-600 text-sky-800'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Iterative Referrals
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLookupMode('recursive');
-                  resetTrace();
-                }}
-                className={`px-3 py-2 rounded-lg text-xs font-medium border min-h-[42px] transition-colors ${
-                  lookupMode === 'recursive'
-                    ? 'bg-sky-50 border-sky-600 text-sky-800'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Chained Recursive
-              </button>
-            </div>
-          </div>
-
-          {/* Cache Hit vs Miss */}
-          <div className="md:col-span-3 space-y-1.5">
+          <div className="md:col-span-5 space-y-1.5">
             <span className="block text-xs font-medium text-slate-600">Local Cache State</span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -209,7 +159,7 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                Cache Miss
+                Cache Miss (Full Lookup)
               </button>
               <button
                 type="button"
@@ -223,7 +173,7 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                Cache Hit
+                Cache Hit (Saved Locally)
               </button>
             </div>
           </div>
@@ -285,29 +235,27 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
           </div>
 
           <div className="text-xs font-mono tabular-nums text-slate-600">
-            Hop {stepIndex + 1} of {traceSteps.length}
+            Step {stepIndex + 1} of {traceSteps.length}
           </div>
         </div>
       </div>
 
       {/* Two-Zone Stage + Concept Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Hierarchy Network Diagram + Hop Sequence Log */}
         <div className="lg:col-span-7 xl:col-span-8 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold text-slate-900">
-              DNS Hierarchy Topology
+              DNS Lookup Path
             </h2>
             <span
               className={`px-2.5 py-1 rounded-md border text-xs font-medium ${getMessageBadgeStyle(
                 currentStep.messageType
               )}`}
             >
-              {currentStep.messageType} · {currentStep.protocolPort}
+              {currentStep.messageType}
             </span>
           </div>
 
-          {/* 6-Node Responsive Topology Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {DNS_NODES.map((node) => {
               const isSender = currentStep.from === node.id;
@@ -328,36 +276,30 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
                       : 'border-slate-200 bg-white'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`p-1.5 rounded-md ${
-                          isReceiver
-                            ? 'bg-sky-600 text-white'
-                            : isSender
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {getNodeIcon(node.id)}
-                      </span>
-                      <span className="text-sm font-semibold text-slate-900 truncate">
-                        {node.label}
-                      </span>
-                    </div>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`p-1.5 rounded-md ${
+                        isReceiver
+                          ? 'bg-sky-600 text-white'
+                          : isSender
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {getNodeIcon(node.id)}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-900 truncate">
+                      {node.label}
+                    </span>
                   </div>
 
                   <p className="text-xs text-slate-600">{node.role}</p>
 
-                  <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-slate-500">{node.address}</span>
-                    {isSender && (
-                      <span className="text-indigo-700 font-semibold">Sending</span>
-                    )}
-                    {isReceiver && (
-                      <span className="text-sky-700 font-semibold">Receiving</span>
-                    )}
-                  </div>
+                  {(isSender || isReceiver) && (
+                    <p className="text-[11px] font-mono font-semibold pt-1 text-sky-800">
+                      {isSender ? 'Sending query' : 'Active step'}
+                    </p>
+                  )}
                 </div>
               );
             })}
@@ -366,7 +308,7 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
           {/* Active Transfer Banner */}
           <div className="rounded-lg bg-slate-900 text-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-xs text-slate-400">Active Message Exchange</p>
+              <p className="text-xs text-slate-400">Current Lookup Message</p>
               <p className="font-mono text-xs sm:text-sm text-sky-300">
                 {DNS_NODES.find((n) => n.id === currentStep.from)?.label} -&gt;{' '}
                 {DNS_NODES.find((n) => n.id === currentStep.to)?.label}
@@ -377,9 +319,9 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
             </div>
           </div>
 
-          {/* Step Log Selector */}
+          {/* Step Log */}
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-slate-500">Resolution Sequence Log</h3>
+            <h3 className="text-xs font-semibold text-slate-500">Lookup Steps</h3>
             <div className="space-y-1.5">
               {traceSteps.map((step, idx) => {
                 const active = idx === stepIndex;
@@ -410,12 +352,12 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
           </div>
         </div>
 
-        {/* Right: Step Concept Inspector & Live DNS Records */}
+        {/* Right: Concise OCR Exam Explanation */}
         <aside className="lg:col-span-5 xl:col-span-4 space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
             <div className="space-y-2">
               <p className="text-xs font-medium text-sky-700">
-                Step {currentStep.stepNumber} of {traceSteps.length} · {currentStep.messageType}
+                Step {currentStep.stepNumber} of {traceSteps.length}
               </p>
               <h2 className="font-display text-lg font-bold text-slate-900">
                 {currentStep.title}
@@ -426,84 +368,32 @@ export default function DnsSimulation({ onCompleteMilestone }: DnsSimulationProp
             {currentStep.resolvedIp && (
               <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
                 <p className="text-xs font-semibold text-emerald-900">
-                  IP Address Resolved &amp; Cached
+                  IP Address Found &amp; Cached
                 </p>
                 <p className="font-mono text-sm font-semibold text-emerald-800 tabular-nums">
                   {preset.domain} -&gt; {currentStep.resolvedIp}
-                </p>
-                <p className="text-xs text-emerald-700 tabular-nums">
-                  Time To Live (TTL): {currentStep.ttlSeconds ?? preset.ttlSeconds} seconds
                 </p>
               </div>
             )}
           </div>
 
-          {/* DNS Record Types Reference for Selected Domain */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
-            <div>
-              <h3 className="font-display text-base font-semibold text-slate-900">
-                DNS Resource Records
-              </h3>
-              <p className="text-xs text-slate-500">
-                Inspect the authoritative zone records for {preset.domain}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
-              {(['A', 'AAAA', 'MX', 'NS'] as RecordTab[]).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveRecordTab(tab)}
-                  className={`py-1.5 text-xs font-mono font-semibold rounded-md transition-colors min-h-[36px] ${
-                    activeRecordTab === tab
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
-            <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-xs">
-              {activeRecordTab === 'A' && (
-                <>
-                  <p className="font-semibold text-slate-900">A Record (IPv4 Address)</p>
-                  <p className="font-mono text-slate-800">{preset.ipV4}</p>
-                  <p className="text-slate-600">
-                    Maps a domain name directly to a 32-bit IPv4 address.
-                  </p>
-                </>
-              )}
-              {activeRecordTab === 'AAAA' && (
-                <>
-                  <p className="font-semibold text-slate-900">AAAA Record (IPv6 Address)</p>
-                  <p className="font-mono text-slate-800 break-all">{preset.ipV6}</p>
-                  <p className="text-slate-600">
-                    Maps a domain name to a 128-bit IPv6 address to prevent IPv4 exhaustion.
-                  </p>
-                </>
-              )}
-              {activeRecordTab === 'MX' && (
-                <>
-                  <p className="font-semibold text-slate-900">MX Record (Mail Exchanger)</p>
-                  <p className="font-mono text-slate-800">{preset.mxRecord}</p>
-                  <p className="text-slate-600">
-                    Directs SMTP email servers where to deliver mail for this domain.
-                  </p>
-                </>
-              )}
-              {activeRecordTab === 'NS' && (
-                <>
-                  <p className="font-semibold text-slate-900">NS Record (Name Server)</p>
-                  <p className="font-mono text-slate-800">{preset.authoritativeNs}</p>
-                  <p className="text-slate-600">
-                    Identifies the authoritative DNS servers responsible for this domain’s zone.
-                  </p>
-                </>
-              )}
-            </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-3 text-xs text-slate-700 leading-relaxed">
+            <h3 className="font-display text-sm font-semibold text-slate-900">
+              Key OCR Exam Points for DNS
+            </h3>
+            <p>
+              1. <strong>Purpose:</strong> Translates human-readable domain names into numeric IP
+              addresses so the Network layer can route packets.
+            </p>
+            <p>
+              2. <strong>Hierarchy:</strong> If not cached locally, a DNS resolver checks the{' '}
+              <strong>Root server</strong> -&gt; <strong>TLD server</strong> -&gt;{' '}
+              <strong>Authoritative DNS server</strong>.
+            </p>
+            <p>
+              3. <strong>Caching:</strong> Saving resolved IPs locally speeds up repeat visits and
+              reduces traffic on DNS servers.
+            </p>
           </div>
         </aside>
       </div>
